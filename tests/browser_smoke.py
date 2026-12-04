@@ -30,10 +30,23 @@ def main():
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
+                page.get_by_role("link", name="Internet Promotion Cost Calculator").click()
+                assert "$70.62" in page.locator("#target").inner_text()
+                assert "$65.00 setup" in page.locator("#extras1").inner_text()
+                page.get_by_role("button", name="Compare 36 months").click()
+                assert "35–36" in page.locator("#periods").inner_text()
+                assert "A by $15.00" in page.locator("#periods").inner_text()
+                page.set_viewport_size({"width": 320, "height": 760})
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.locator("#months").fill("")
+                assert not page.locator("#changes").is_visible()
+                page.get_by_role("button", name="Compare 24 months").click()
+                page.set_viewport_size({"width": 1280, "height": 1000})
                 page.locator("#monthly0").fill("100")
                 assert "Switch internet plans saves" in page.locator("#headline").inner_text()
                 page.locator("#add").click()
                 assert page.locator("#ranked li").count() == 3
+                assert page.locator("#other").inner_text() == "C bill"
                 page.get_by_role("button",name="Remove this offer").click()
                 page.locator("#save").click()
                 assert page.locator("#load").is_visible()

@@ -62,3 +62,38 @@ export function rank(offers, months) {
   if (!Array.isArray(offers) || offers.length < 2 || offers.length > 10) throw new Error('Compare between two and ten offers.');
   return offers.map((offer,index)=>({index,...bill(offer,months)})).sort((a,b)=>a.total-b.total || a.index-b.index);
 }
+
+// A stretch ends when either bill changes or the running totals change order.
+// Splitting ties matters when a setup fee takes several months to recover.
+export function stretches({a,b}) {
+  const periods=[];
+  for (const [i,row] of a.rows.entries()) {
+    const other=b.rows[i], gap=row.total-other.total;
+    const last=periods.at(-1);
+    if(last && last.a===row.charge && last.b===other.charge && Math.sign(last.gap)===Math.sign(gap)){
+      last.end=row.month;
+      last.gap=gap;
+    } else {
+      periods.push({start:row.month,end:row.month,a:row.charge,b:other.charge,gap});
+    }
+  }
+  return periods;
+}
+
+export function flatTarget({a,b}) {
+  const total=Math.min(a.total,b.total);
+  if(total<0)return 'The credits bring the lowest total below zero. No non-negative flat bill can match it.';
+  const ceiling=Math.floor(total/a.rows.length);
+  return 'Comparing a flat offer? At '+money(ceiling)+'/month or less, including all entered fees and tax, it would match or beat the lowest total over the selected term. Include tax only if you included it above.';
+}
+
+export function extras(input) {
+  const o=normalize(input), parts=[];
+  if(o.setup)parts.push(money(cents(o.setup))+' setup');
+  if(o.exit)parts.push(money(cents(o.exit))+' exit');
+  if(o.credit)parts.push(money(cents(o.credit))+' credit in month '+o.creditMonth);
+  if(o.equipment && o.equipmentMonths)parts.push(money(cents(o.equipment))+'/month equipment × '+o.equipmentMonths);
+  if(o.endCharge)parts.push(money(cents(o.endCharge))+' final buyout');
+  parts.push(o.tax+'% tax');
+  return parts.join(' · ');
+}

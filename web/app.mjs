@@ -1,4 +1,4 @@
-import {fields,normalize,compare,summary,money,rank,bill} from './model.mjs';
+import {fields,normalize,compare,summary,money,rank,bill,stretches,flatTarget,extras} from './model.mjs';
 const $=id=>document.getElementById(id);
 const examples=await fetch(new URL('./examples.json',import.meta.url)).then(r=>{if(!r.ok) throw new Error('Examples unavailable'); return r.json();});
 const starting=examples.find(e=>e.slug===document.body.dataset.example)??examples[0];
@@ -20,6 +20,7 @@ function drawForm(example) {
     input(block,'name'+i,'Offer name',o.name);
     const advanced=document.createElement('details'),heading=document.createElement('summary');heading.textContent='Equipment, fees, credits and tax';advanced.append(heading);
     for (const [index,[key,label]] of fields.entries()) input(index<3?block:advanced,key+i,label,o[key],true,['promoMonths','creditMonth','equipmentMonths'].includes(key),key);
+    const note=document.createElement('small');note.id='extras'+i;heading.append(note);
     block.append(advanced);
     if(i>=2){
       const remove=document.createElement('button');remove.type='button';remove.textContent='Remove this offer';
@@ -32,13 +33,31 @@ function drawForm(example) {
 function values() {
   return {months:Number($('months').value),offers:Array.from($('offers').children,(_,i)=>Object.fromEntries(['name',...fields.map(x=>x[0])].map(k=>[k,$(k+i).value])))};
 }
+function timeline(letter){
+  $('pair').textContent='A · '+current.a.name+'   /   '+letter+' · '+current.b.name;
+  $('other').textContent=letter+' bill';
+  $('periods').replaceChildren(...stretches(current).map(({start,end,a,b,gap})=>{
+    const tr=document.createElement('tr');
+    const lead=gap===0?'Tie':(gap>0?letter:'A')+' by '+money(Math.abs(gap));
+    for(const value of [start===end?start:start+'–'+end,money(a),money(b),lead]){
+      const td=document.createElement('td');td.textContent=value;tr.append(td);
+    }
+    return tr;
+  }));
+  $('target').textContent=flatTarget(current);
+  $('changes').hidden=$('jump').hidden=false;
+}
 function calculate(label) {
+  for(const note of $('offers').querySelectorAll('small'))note.textContent='';
+  $('changes').hidden=$('jump').hidden=true;
   if(!$('form').checkValidity()){
     current=null;$('ranking').hidden=true;$('headline').textContent='Check the highlighted inputs';$('totals').textContent='';$('break').textContent='';$('bills').replaceChildren();return false;
   }
   const data=values(), ordered=rank(data.offers,data.months);
+  data.offers.forEach((offer,i)=>{$('extras'+i).textContent=extras(offer);});
   const alternate=ordered.find(row=>row.index!==0);
   current=compare([data.offers[0],data.offers[alternate.index]],data.months);
+  timeline(String.fromCharCode(65+alternate.index));
   $('ranking').hidden=ordered.length<=2;
   $('ranked').replaceChildren(...ordered.map(row=>{
     const li=document.createElement('li');li.textContent=row.name+' · '+money(row.total)+' total, '+money(row.average)+'/month';return li;
@@ -51,6 +70,11 @@ function calculate(label) {
     return tr;
   }));
   return true;
+}
+$('terms').hidden=false;
+for(const button of $('terms').querySelectorAll('button')){
+  button.setAttribute('aria-label','Compare '+button.textContent+' months');
+  button.onclick=()=>{$('months').value=button.textContent;calculate('Your comparison');};
 }
 drawForm(starting);calculate('Illustrative comparison');
 $('form').addEventListener('input',()=>calculate('Your comparison'));

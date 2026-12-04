@@ -1,12 +1,14 @@
 {
   "id": "plancost",
   "title": "Internet & Mobile Plan Cost Calculator",
-  "description": "Compare the full cost of internet and mobile offers over the same term, including promotions, bill credits, equipment and fees.",
+  "description": "See when internet or mobile bills change, which offer costs less over time and what flat monthly price would match it.",
   "category": "money",
   "tags": [
     "internet",
     "mobile plans",
     "promotions",
+    "bill credits",
+    "break-even",
     "Canada",
     "calculator"
   ],
