@@ -1,9 +1,52 @@
 <!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{TITLE}} · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="ASSET_BASEstyle.css"><script type="module" src="ASSET_BASEapp.mjs"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}" data-example="EXAMPLE_SLUG"><a class="skip" href="#main">Skip to calculator</a><header><a href="https://coolcode.ca/">← CoolCode</a><span>Household costs · CAD</span></header>
-<main id="main"><h1>{{TITLE}}</h1><p class="lead">{{DESCRIPTION}}</p><section class="result" aria-live="polite"><small style="color:inherit" id="kind">Illustrative comparison</small><h2 id="headline">RESULT_HEAD</h2><p id="totals">RESULT_COSTS</p><p id="break">RESULT_BREAK</p><p id="jump" hidden><a href="#changes">See when bills change ↓</a></p></section>
-<p>Enter your current plan as A and the new quote as B. Check the example fees, credits and tax under each price. Set promotional months to zero for a flat rate. If you change the term, check any final buyout.</p><form id="form"><label for="months">Compare over how many months?</label><input style="width:8rem" id="months" type="number" min="1" max="120" required>
-<span id="terms" hidden> <button type="button">12</button> <button type="button">24</button> <button type="button">36</button> <button type="button">48</button> months</span>
-<div id="offers" class="grid"></div><button type="button" id="add">Add another offer</button> <button type="submit">Compare plans</button> <button type="button" id="save">Save comparison on this device</button></form><p role="status" id="status"></p>
+<main id="main">
+<div class="mast">
+  <h1>{{TITLE}}</h1>
+  <p class="lead">{{DESCRIPTION}}</p>
+</div>
+<form id="form">
+<section class="workspace" aria-label="Comparison">
+  <div class="term">
+    <label for="months">Months to compare</label>
+    <input id="months" type="number" inputmode="numeric" min="1" max="120" required>
+    <span id="terms" hidden>
+      <button type="button">12</button> <button type="button">24</button>
+      <button type="button">36</button> <button type="button">48</button>
+    </span>
+    <a href="#prices">Edit prices ↓</a>
+  </div>
+  <div class="result">
+    <div class="summary">
+      <small id="kind">Illustrative comparison</small>
+      <h2 id="headline" aria-live="polite">RESULT_HEAD</h2>
+      <p id="totals">RESULT_COSTS</p>
+      <p id="break">RESULT_BREAK</p>
+      <p id="jump" hidden><a href="#changes">See when bills change ↓</a></p>
+    </div>
+    <div id="signal" hidden>
+      <label for="reader">Cumulative savings by month</label>
+      <div class="key" aria-hidden="true"><span id="key"></span><span id="base-key"></span></div>
+      <div id="chart" class="chart" aria-hidden="true">
+        <div id="bars"></div><i id="marker"></i>
+      </div>
+      <div class="slider" id="slider">
+        <span>1</span><input id="reader" type="range" min="1" step="1"><span id="last"></span>
+      </div>
+      <strong id="difference"></strong>
+      <div id="charges"></div>
+    </div>
+  </div>
+</section>
+  <div id="prices"><h2>Plan prices</h2><button type="button" id="fresh" hidden>Clear example prices and fees</button><a href="#headline">See updated totals ↑</a></div>
+  <p>Enter your current plan as A and the new quote as B. Check fees, credits and tax under each offer. Set promotional months to zero for a flat rate. If you change the term, check any final buyout.</p>
+  <div id="offers" class="grid"></div>
+  <div class="actions">
+    <button type="button" id="add">Add another offer</button>
+    <button type="submit">Compare plans</button>
+    <button type="button" id="save">Save comparison on this device</button>
+  </div>
+</form><p role="status" id="status"></p>
 <section id="ranking" class="surface" hidden><h2>All offers, lowest total first</h2><ol id="ranked"></ol></section>
 <section id="changes" class="surface" hidden>
 <h2>When do the bills change?</h2>

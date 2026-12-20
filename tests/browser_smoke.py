@@ -35,6 +35,12 @@ def main():
                 assert "$65.00 setup" in page.locator("#extras1").inner_text()
                 page.get_by_role("button", name="Compare 36 months").click()
                 assert "35–36" in page.locator("#periods").inner_text()
+                assert "Month 36 · A ahead by $15.00" == page.locator("#difference").inner_text()
+                page.locator("#reader").press("ArrowLeft")
+                assert "Month 35 · A ahead by $5.00" == page.locator("#difference").inner_text()
+                page.locator("#bars span").nth(11).click()
+                assert "Month 12 · B ahead by $225.00" == page.locator("#difference").inner_text()
+                assert page.locator("#months").input_value() == "36"
                 assert "A by $15.00" in page.locator("#periods").inner_text()
                 page.set_viewport_size({"width": 320, "height": 760})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
@@ -59,6 +65,22 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
+                page.locator("#fresh").click()
+                assert page.locator("#setup1").input_value() == "0"
+                assert page.locator("#promoMonths1").input_value() == "0"
+                assert page.locator("#credit1").input_value() == "0"
+                page.locator("#add").click()
+                page.locator("#add").click()
+                page.locator("#offers summary").first.click()
+                page.locator("#creditMonth0").fill("")
+                page.get_by_role("button", name="Remove this offer").first.click()
+                assert page.locator("#offers fieldset").count() == 3
+                assert page.locator("#creditMonth0").input_value() == ""
+                assert not page.locator("#signal").is_visible()
+                page.locator("#creditMonth0").fill("1")
+                assert page.locator("#signal").is_visible()
+                assert page.locator("#name2").input_value() == "Offer D"
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed for root, preset and mobile layout")
