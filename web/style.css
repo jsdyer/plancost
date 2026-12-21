@@ -208,3 +208,6 @@ th{color:#364572;background:#f1f4ff}
   h1{min-height:0;max-width:none}
   fieldset,.surface,.result{break-inside:avoid}
 }
+
+.phone-entry{display:inline-block;color:var(--mint);font-weight:700;margin-top:.9rem;line-height:1.35}
+.phone-entry:hover{color:white}

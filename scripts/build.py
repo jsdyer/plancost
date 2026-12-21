@@ -8,7 +8,7 @@ import shutil
 import tempfile
 from urllib.parse import urlsplit
 
-from views import render_views
+from views import render_views, phone_view
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -76,6 +76,7 @@ def build(root=ROOT):
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
         render_views(stage, page, tool)
+        phone_view(stage, tool, reporting, on_coolcode)
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

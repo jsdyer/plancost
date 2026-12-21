@@ -81,6 +81,36 @@ def main():
                 page.locator("#creditMonth0").fill("1")
                 assert page.locator("#signal").is_visible()
                 assert page.locator("#name2").input_value() == "Offer D"
+                page.locator(".phone-entry").click()
+                assert page.url.endswith("/example-tool/phone-deal/")
+                assert page.locator("link[rel=canonical]").get_attribute("href") == "https://coolcode.ca/plancost/phone-deal/"
+                assert "$30.00" in page.locator("#verdict").inner_text()
+                assert "$170.00 more" in page.locator("#cash-note").inner_text()
+                assert "2 more months" in page.locator("#lost").inner_text()
+                for width in (320, 390, 900, 1280):
+                    page.set_viewport_size({"width": width, "height": 900})
+                    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                    page.screenshot(path=str(screenshots / f"phone-{width}.png"), full_page=True)
+                page.locator("#offer-return").uncheck()
+                assert not page.locator("#net2").is_visible()
+                assert page.locator("#net1").is_visible()
+                page.locator("#ignore").click()
+                assert "Buying outright saves $170" in page.locator("#verdict").inner_text()
+                assert "$1,910" in page.locator("#cash1").inner_text()
+                page.locator("#full").click()
+                page.locator("#use").press("ArrowLeft")
+                assert page.locator("#usage").inner_text() == "99%"
+                page.locator("#matched").click()
+                assert "$28.00" in page.locator("#after").inner_text()
+                page.locator("#current").fill("")
+                assert not page.locator("#outcome").is_visible()
+                page.locator("[type=reset]").click()
+                page.wait_for_function("document.querySelector('#outcome').hidden === false")
+                assert "$30.00" in page.locator("#verdict").inner_text()
+                assert page.locator("#net2").is_visible()
+                page.locator("#area").select_option("NS")
+                page.locator("#tier").select_option("3")
+                assert page.locator("#benchmark").get_attribute("href") == "/internetbills/#service=mobile&level=3&region=NS&year=2025"
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed for root, preset and mobile layout")
